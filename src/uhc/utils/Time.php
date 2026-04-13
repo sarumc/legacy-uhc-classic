@@ -55,12 +55,11 @@ final class Time {
         $this->hours += $hours;
     }
 
-    //to remake
     public function getFormat() : string {
         $text = "";
         if ($this->hours > 0) $text .= $this->hours . "h ";
         if ($this->minutes > 0) $text .= $this->minutes . "m ";
-        return $text .= $this->seconds . "s";
+        return $text . $this->seconds . "s";
     }
 
     public function bigger(Time $time) : Time {
@@ -101,14 +100,6 @@ final class Time {
         return new self($seconds, $minutes, $hours);
     }
 
-    public function timestampToTime(int $timestamp) : self {
-        $hours = (int)($timestamp / 3600);
-        $minutes = (int)(($timestamp - $hours * 3600) / 60);
-        $seconds = (int)(($timestamp - $hours * 3600 - $minutes * 60) / 60);
-
-        return new self($seconds, $minutes, $hours);
-    }
-
     public function update() : void {
         if ($this->seconds >= 60) {
             $this->seconds = 0;
@@ -119,5 +110,13 @@ final class Time {
             $this->minutes = 0;
             $this->hours++;
         }
+    }
+
+    public static function timestampToTime(int $timestamp) : self {
+        $hours = (int)($timestamp / 3600);
+        $minutes = (int)(($timestamp - $hours * 3600) / 60);
+        $seconds = (int)(($timestamp - $hours * 3600 - $minutes * 60) / 60);
+
+        return new self($seconds, $minutes, $hours);
     }
 }

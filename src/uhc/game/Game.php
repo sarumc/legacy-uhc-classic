@@ -5,13 +5,13 @@ namespace uhc\game;
 use pocketmine\block\VanillaBlocks;
 use pocketmine\math\Vector3;
 use pocketmine\player\GameMode;
+use pocketmine\Server;
 use pocketmine\world\format\Chunk;
 use uhc\game\border\Border;
 use uhc\game\scenarios\ScenarioManager;
 use uhc\game\scenarios\utils\DamageCycle;
 use uhc\game\scenarios\utils\DoorManager;
 use uhc\game\settings\BorderSettings;
-use uhc\game\settings\Settings;
 use uhc\game\settings\TeamSettings;
 use uhc\game\teams\TeamManager;
 use uhc\listeners\custom\GameStartedEvent;
@@ -22,7 +22,8 @@ use uhc\utils\Time;
 
 class Game {
 
-    private Main $main;
+    private static self $instance;
+
     private bool $started = false;
     private int $limitPlayers = 50;
     private Time $duration;
@@ -40,8 +41,7 @@ class Game {
     private ?DamageCycle $damageCycle = null;
     private DoorManager $doors;
 
-    public function __construct(Main $main) {
-        $this->main = $main;
+    public function __construct() {
         $this->teams = new TeamManager(TeamSettings::Default());
         $this->border = new Border(new BorderSettings());
         $this->duration = new Time();
@@ -49,6 +49,10 @@ class Game {
         $this->pvpTime = new Time(0, 20);
 
         $this->doors = new DoorManager();
+    }
+
+    public static function getInstance() : self {
+        return self::$instance ?? (self::$instance = new self());
     }
 
     public function getTeams() : ?TeamManager {
@@ -72,7 +76,7 @@ class Game {
 
         (new GameStartedEvent($this))->call();
 
-        $this->main->getScheduler()->scheduleRepeatingTask(new UpdateTimeTask($this), 20);
+        Main::getInstance()->getScheduler()->scheduleRepeatingTask(new UpdateTimeTask($this), 20);
         //TODO
         if($this->teams->getSettings()->areRandomTeams()) {
             //Do random team
@@ -90,7 +94,7 @@ class Game {
         foreach ($this->players as $player) {
             $randomX = rand(-$this->border->getCurrentSize(), $this->border->getCurrentSize());
             $randomZ = rand(-$this->border->getCurrentSize(), $this->border->getCurrentSize());
-            $world = Main::getInstance()->getServer()->getWorldManager()->getDefaultWorld();
+            $world = Server::getInstance()->getWorldManager()->getDefaultWorld();
 
             $world->orderChunkPopulation($randomX >> Chunk::COORD_BIT_SIZE, $randomZ >> Chunk::COORD_BIT_SIZE, null)->onCompletion(
                 function (Chunk $chunk) use ($randomX, $randomZ, $world, $player): void {
@@ -105,7 +109,7 @@ class Game {
     }
 
     public function createWaitingSpawn() : void {
-        $world = $this->main->getServer()->getWorldManager()->getDefaultWorld();
+        $world = Server::getInstance()->getWorldManager()->getDefaultWorld();
         $baseY = 100;
         $radius = 20;
 

@@ -2,15 +2,11 @@
 
 namespace uhc\game\teams;
 
-use uhc\Main;
 use uhc\UPlayer;
 
 class Team {
 
-    private int $id;
-    private string $name;
-    private string $colorPrefix;
-    private string $imagePath = "textures/";
+    private TeamData $data;
 
     /**
      * @var UPlayer[]
@@ -19,27 +15,12 @@ class Team {
     private int $size = 2;
     private bool $enabled = false;
 
-    public function __construct(int $id, string $name, string $colorPrefix, string $imagePath) {
-        $this->id = $id;
-        $this->name = $name;
-        $this->colorPrefix = $colorPrefix;
-        $this->imagePath .= $imagePath;
+    public function __construct(TeamData $data) {
+        $this->data = $data;
     }
 
-    public function getId() : int {
-        return $this->id;
-    }
-
-    public function getName() : string {
-        return $this->name;
-    }
-
-    public function getColorPrefix() : string {
-        return $this->colorPrefix;
-    }
-
-    public function getImagePath() : string {
-        return $this->imagePath;
+    public function getData() : TeamData {
+        return $this->data;
     }
 
     public function getMembers() : array {
@@ -81,4 +62,7 @@ class Team {
         $this->members = [];
     }
 
+    public function isFull() : bool {
+        return count($this->members) >= $this->size;
+    }
 }

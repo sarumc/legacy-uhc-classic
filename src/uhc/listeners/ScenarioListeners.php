@@ -13,17 +13,11 @@ use pocketmine\event\player\PlayerItemConsumeEvent;
 use pocketmine\event\player\PlayerItemEnchantEvent;
 use pocketmine\event\player\PlayerItemHeldEvent;
 use pocketmine\event\player\PlayerMoveEvent;
+use uhc\game\Game;
 use uhc\listeners\custom\NewDamageCycleEvent;
 use uhc\listeners\custom\UPlayerDeathEvent;
-use uhc\Main;
 
 class ScenarioListeners implements Listener {
-
-    private Main $main;
-
-    public function __construct(Main $main) {
-        $this->main = $main;
-    }
 
     public function onCraft(CraftItemEvent $event) : void {
         $this->handleScenarioEvents($event);
@@ -70,7 +64,7 @@ class ScenarioListeners implements Listener {
     }
 
     private function handleScenarioEvents(Event $event) : void {
-        if(!($game = $this->main->getGame())->hasStarted()) return;
+        if(!($game = Game::getInstance())->hasStarted()) return;
 
         foreach($game->getScenarios()->getAll() as $scenario) {
             if($scenario->isEnabled()) $scenario->onEvent($event);

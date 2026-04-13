@@ -16,7 +16,7 @@ class Border {
     }
 
     public function changeSettings(BorderSettings $newSettings) : void {
-        (new BorderSettingsChangedEvent($this->settings, $newSettings))->call();
+        new BorderSettingsChangedEvent($this->settings, $newSettings)->call();
 
         $this->settings = $newSettings;
         $this->size = $newSettings->getInitialSize();
@@ -31,6 +31,7 @@ class Border {
     }
 
     public function shrink() : void {
-        //TODO
+        $settings = $this->getSettings();
+        
     }
 }

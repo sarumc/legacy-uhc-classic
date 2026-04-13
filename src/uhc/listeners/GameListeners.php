@@ -3,23 +3,17 @@
 namespace uhc\listeners;
 
 use pocketmine\event\Listener;
+use pocketmine\Server;
 use uhc\listeners\custom\BorderSettingsChangedEvent;
 use uhc\listeners\custom\TeamSettingsChangedEvent;
-use uhc\Main;
 
 class GameListeners implements Listener {
-
-    private Main $main;
-
-    public function __construct(Main $main) {
-        $this->main = $main;
-    }
 
     public function onBorderSettingsChanged(BorderSettingsChangedEvent $event) : void {
         $old = $event->getOldSettings();
         $new = $event->getNewSettings();
 
-        $this->main->getServer()->broadcastMessage(
+        Server::getInstance()->broadcastMessage(
             "Changements des paramètres de la bordure :\n" .
             "Taille initiale : " . $old->getInitialSize() . " -> " . $new->getInitialSize() . "\n" .
             "Taille finale : " . $old->getFinalSize() . " -> " . $new->getFinalSize() . "\n" .
@@ -31,7 +25,7 @@ class GameListeners implements Listener {
         $old = $event->getOldSettings();
         $new = $event->getNewSettings();
 
-        $server = $this->main->getServer();
+        $server = Server::getInstance();
 
         if($old->areEnabled() && !$new->areEnabled()) {
             $server->broadcastMessage("Les équipes sont désormais désactivées");

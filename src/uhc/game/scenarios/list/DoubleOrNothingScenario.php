@@ -4,14 +4,18 @@ namespace uhc\game\scenarios\list;
 
 use pocketmine\block\BlockTypeIds;
 use pocketmine\event\block\BlockBreakEvent;
-use pocketmine\event\Event;
+use pocketmine\event\EventPriority;
 use pocketmine\player\GameMode;
+use pocketmine\Server;
+use ReflectionException;
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
+use uhc\Main;
 
 class DoubleOrNothingScenario extends Scenario {
 
-    public function getId() : int {
-        return self::DOUBLE_OR_NOTHING_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::DOUBLE_OR_NOTHING;
     }
 
     public function getName() : string {
@@ -22,8 +26,19 @@ class DoubleOrNothingScenario extends Scenario {
         return "Double Or Nothing";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof BlockBreakEvent) return;
+    /**
+     * @throws ReflectionException
+     */
+    protected function register() : void {
+        Server::getInstance()->getPluginManager()->registerEvent(
+            BlockBreakEvent::class,
+            $this->onBreak(...),
+            EventPriority::HIGH,
+            Main::getInstance()
+        );
+    }
+
+    public function onBreak(BlockBreakEvent $event) : void {
         if($event->getPlayer()->getGamemode() !== GameMode::SURVIVAL()) return;
 
         $block = $event->getBlock();

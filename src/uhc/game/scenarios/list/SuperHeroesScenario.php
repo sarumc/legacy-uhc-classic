@@ -2,15 +2,15 @@
 
 namespace uhc\game\scenarios\list;
 
-use pocketmine\event\Event;
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\game\scenarios\utils\Power;
 use uhc\listeners\custom\GameStartedEvent;
 
 class SuperHeroesScenario extends Scenario {
 
-    public function getId() : int {
-        return self::SUPER_HERO_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::SUPER_HERO;
     }
 
     public function getName() : string {
@@ -21,14 +21,12 @@ class SuperHeroesScenario extends Scenario {
         return "Super Heroes";
     }
 
-    public function onEvent(Event $event) : void {
-        if($event instanceof GameStartedEvent) {
-            $game = $event->getGame();
+    public function onGameStarted(GameStartedEvent $event) : void {
+        $game = $event->getGame();
 
-            foreach($game->getPlayers() as $player) {
-                $player->setPower(new Power());
-                $player->getPower()->apply($player);
-            }
+        foreach($game->getPlayers() as $player) {
+            $player->setPower(Power::newRandomInstance());
+            $player->getPower()->apply($player);
         }
     }
 }

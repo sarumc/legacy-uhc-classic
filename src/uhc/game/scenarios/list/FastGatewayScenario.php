@@ -4,14 +4,14 @@ namespace uhc\game\scenarios\list;
 
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
-use pocketmine\event\Event;
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\listeners\custom\UPlayerDeathEvent;
 
 class FastGatewayScenario extends Scenario {
 
-    public function getId() : int {
-        return self::FAST_GATEWAY_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::FAST_GATEWAY;
     }
 
     public function getName() : string {
@@ -22,9 +22,7 @@ class FastGatewayScenario extends Scenario {
         return "Fast Gateway";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof UPlayerDeathEvent) return;
-
+    public function onUPlayerDeath(UPlayerDeathEvent $event) : void {
         $event->getKiller()?->getEffects()->add(new EffectInstance(VanillaEffects::SPEED(), 20 * 60));
     }
 }

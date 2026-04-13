@@ -3,20 +3,19 @@
 namespace uhc\game\scenarios\list;
 
 use pocketmine\block\inventory\CraftingTableInventory;
-use pocketmine\event\Event;
 use pocketmine\event\inventory\CraftItemEvent;
 use pocketmine\item\enchantment\EnchantmentInstance;
 use pocketmine\item\enchantment\VanillaEnchantments;
 use pocketmine\item\Sword;
 use pocketmine\item\TieredTool;
 use pocketmine\player\GameMode;
-
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 
 class HasteyBoysScenario extends Scenario {
 
-    public function getId() : int {
-        return self::HASTEY_BOYS_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::HASTEY_BOYS;
     }
 
     public function getName() : string {
@@ -27,9 +26,7 @@ class HasteyBoysScenario extends Scenario {
         return "Hastey Boys";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof CraftItemEvent) return;
-
+    public function onCraftItem(CraftItemEvent $event) : void {
         $player = $event->getPlayer();
 
         if($player->getGamemode() !== GameMode::SURVIVAL) return;
@@ -51,8 +48,6 @@ class HasteyBoysScenario extends Scenario {
                     }
 
                     //Test if it works with a lot of pickaxes
-
-                    break;
                 }
             }
         }

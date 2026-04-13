@@ -5,16 +5,20 @@ namespace uhc\game\scenarios\list;
 use pocketmine\block\GoldOre;
 use pocketmine\block\IronOre;
 use pocketmine\event\block\BlockBreakEvent;
-use pocketmine\event\Event;
+use pocketmine\event\EventPriority;
 use pocketmine\item\VanillaItems;
 use pocketmine\player\GameMode;
+use pocketmine\Server;
+use ReflectionException;
+use uhc\game\Game;
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\Main;
 
 class CutCleanScenario extends Scenario {
 
-    public function getId() : int {
-        return self::CUT_CLEAN_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::CUT_CLEAN;
     }
 
     public function getName() : string {
@@ -25,16 +29,26 @@ class CutCleanScenario extends Scenario {
         return "Cut Clean";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof BlockBreakEvent) return;
+    /**
+     * @throws ReflectionException
+     */
+    protected function register() : void {
+        Server::getInstance()->getPluginManager()->registerEvent(
+            BlockBreakEvent::class,
+            $this->onBlockBreak(...),
+            EventPriority::NORMAL,
+            Main::getInstance()
+        );
+    }
+
+    public function onBlockBreak(BlockBreakEvent $event) : void {
         if($event->getPlayer()->getGamemode() !== GameMode::SURVIVAL()) return;
 
         $block = $event->getBlock();
         if(
-            Main::getInstance()->getGame()->getScenarios()->getById(self::VEIN_MINER_ID)->isEnabled() &&
+            Game::getInstance()->getScenarios()->getById(ScenarioId::VEIN_MINER)->isEnabled() &&
             !$event->getItem()->equals(VanillaItems::AIR()) &&
-            $block instanceof IronOre ||
-            $block instanceof GoldOre
+            ($block instanceof IronOre || $block instanceof GoldOre)
         ) {
             $event->setDrops([]);
             return;

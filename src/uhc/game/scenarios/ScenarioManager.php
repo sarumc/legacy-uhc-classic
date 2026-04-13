@@ -3,8 +3,12 @@
 namespace uhc\game\scenarios;
 
 use uhc\game\scenarios\list\AutoBreakScenario;
+use uhc\game\scenarios\list\BloodDiamondScenario;
+use uhc\game\scenarios\list\BloodEnchantScenario;
+use uhc\game\scenarios\list\BookceptionScenario;
 use uhc\game\scenarios\list\BowSeeScenario;
 use uhc\game\scenarios\list\BowSwapScenario;
+use uhc\game\scenarios\list\CatEyesScenario;
 use uhc\game\scenarios\list\CrippleScenario;
 use uhc\game\scenarios\list\CutCleanScenario;
 use uhc\game\scenarios\list\DamageCycleScenario;
@@ -13,16 +17,15 @@ use uhc\game\scenarios\list\FastGatewayScenario;
 use uhc\game\scenarios\list\FinalHealScenario;
 use uhc\game\scenarios\list\HasteyBoysScenario;
 use uhc\game\scenarios\list\LongShotScenario;
+use uhc\game\scenarios\list\NineSlotsScenario;
 use uhc\game\scenarios\list\NoCleanUpScenario;
 use uhc\game\scenarios\list\ParanoiaScenario;
+use uhc\game\scenarios\list\SuperHeroesScenario;
 use uhc\game\scenarios\list\TimberScenario;
 use uhc\game\scenarios\list\VanillaPlusScenario;
-use uhc\game\scenarios\list\BloodDiamondScenario;
-use uhc\game\scenarios\list\BloodEnchantScenario;
-use uhc\game\scenarios\list\CatEyesScenario;
 use uhc\game\scenarios\list\VeinMinerScenario;
 
-class ScenarioManager implements ScenarioIds {
+class ScenarioManager {
 
     /**
      * @var Scenario[]
@@ -42,7 +45,7 @@ class ScenarioManager implements ScenarioIds {
         $this->scenarios[] = new BloodDiamondScenario();
         $this->scenarios[] = new BloodEnchantScenario();
         //BloodFusion
-        //Bookception
+        $this->scenarios[] = new BookceptionScenario();
         $this->scenarios[] = new BowSeeScenario();
         $this->scenarios[] = new NoCleanUpScenario();
         //TimeBomb
@@ -57,13 +60,13 @@ class ScenarioManager implements ScenarioIds {
         //Monster&Cie
         //SharedLife
         $this->scenarios[] = new ParanoiaScenario();
-        //NineSlots
+        $this->scenarios[] = new NineSlotsScenario();
         //BackPack
         //MysteryTeam
         //RockPaperScissors
         $this->scenarios[] = new AutoBreakScenario();
         $this->scenarios[] = new CrippleScenario();
-        //SuperHeroes
+        $this->scenarios[] = new SuperHeroesScenario();
         $this->scenarios[] = new VeinMinerScenario();
     }
 
@@ -106,10 +109,10 @@ class ScenarioManager implements ScenarioIds {
 
     /**
      * Return a scenario by his id
-     * @param int $id
+     * @param ScenarioId $id
      * @return Scenario|null
      */
-    public function getById(int $id) : ?Scenario {
+    public function getById(ScenarioId $id) : ?Scenario {
         foreach($this->scenarios as $scenario) {
             if($scenario->getId() == $id) return $scenario;
         }

@@ -5,15 +5,14 @@ namespace uhc\game\scenarios\list;
 use pocketmine\block\DiamondOre;
 use pocketmine\event\block\BlockBreakEvent;
 use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\event\Event;
 use pocketmine\player\GameMode;
-
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 
 class BloodDiamondScenario extends Scenario {
 
-    public function getId() : int {
-        return self::BLOOD_DIAMOND_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::BLOOD_DIAMOND;
     }
 
     public function getName() : string {
@@ -24,8 +23,7 @@ class BloodDiamondScenario extends Scenario {
         return "Blood Diamond";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof BlockBreakEvent) return;
+    public function onBlockBreak(BlockBreakEvent $event) : void {
         if($event->getPlayer()->getGamemode() !== GameMode::SURVIVAL()) return;
         if(!$event->getBlock() instanceof DiamondOre) return;
 

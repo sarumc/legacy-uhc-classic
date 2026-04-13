@@ -11,7 +11,7 @@ class DamageCycle {
         $this->cause = $cause;
     }
 
-    public function getCause(): int {
+    public function getCause() : int {
         return $this->cause;
     }
 
@@ -44,7 +44,7 @@ class DamageCycle {
             case EntityDamageEvent::CAUSE_FALLING_BLOCK:
                 return "Chûtes Blocs";
             default:
-                $this->cause = self::generateNew()->getCause();
+                $this->cause = self::generateNew()->cause;
                 return $this->getName();
         }
     }
@@ -78,7 +78,7 @@ class DamageCycle {
             EntityDamageEvent::CAUSE_FALLING_BLOCK =>
             "Subir le moindre dégât d'une chute d'un bloc vous tuera sur le champ.",
             default => (function () {
-                $this->cause = self::generateNew()->getCause();
+                $this->cause = self::generateNew()->cause;
                 return $this->getDescription();
             })(),
         };

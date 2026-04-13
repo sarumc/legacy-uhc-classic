@@ -2,14 +2,14 @@
 
 namespace uhc\game\scenarios\list;
 
-use pocketmine\event\Event;
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\listeners\custom\UPlayerDeathEvent;
 
 class NoCleanUpScenario extends Scenario {
 
-    public function getId() : int {
-        return self::NO_CLEAN_UP_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::NO_CLEAN_UP;
     }
 
     public function getName() : string {
@@ -20,9 +20,7 @@ class NoCleanUpScenario extends Scenario {
         return "No Cleanup";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof UPlayerDeathEvent) return;
-
+    public function onUPlayerDeath(UPlayerDeathEvent $event) : void {
         $event->getKiller()?->setHealth($event->getKiller()->getMaxHealth() / 2);
     }
 }

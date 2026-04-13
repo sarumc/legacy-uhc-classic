@@ -4,19 +4,18 @@ namespace uhc\game\scenarios\list;
 
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
-use pocketmine\event\Event;
 use pocketmine\event\player\PlayerItemConsumeEvent;
 use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\item\MilkBucket;
 use pocketmine\player\GameMode;
-
+use uhc\game\Game;
 use uhc\game\scenarios\Scenario;
-use uhc\Main;
+use uhc\game\scenarios\ScenarioId;
 
 class CatEyesScenario extends Scenario {
 
-    public function getId() : int {
-        return self::CAT_EYES_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::CAT_EYES;
     }
 
     public function getName() : string {
@@ -27,23 +26,23 @@ class CatEyesScenario extends Scenario {
         return "Cat Eyes";
     }
 
-    public function onEvent(Event $event) : void {
-        if($event instanceof PlayerJoinEvent) {
-            $player = $event->getPlayer();
-            if($player->getGamemode() !== GameMode::SURVIVAL()) return;
+    public function onPlayerJoin(PlayerJoinEvent $event) : void {
+        $player = $event->getPlayer();
+        if($player->getGamemode() !== GameMode::SURVIVAL()) return;
 
-            if(Main::getInstance()->getGame()->isInGame($player)) {
-                $player->getEffects()->add(new EffectInstance(VanillaEffects::NIGHT_VISION(), 9999999, 0, false));
-            }
-        } else if($event instanceof PlayerItemConsumeEvent) {
-            $player = $event->getPlayer();
-            if($player->getGamemode() !== GameMode::SURVIVAL()) return;
+        if(Game::getInstance()->isInGame($player)) {
+            $player->getEffects()->add(new EffectInstance(VanillaEffects::NIGHT_VISION(), 9999999, 0, false));
+        }
+    }
 
-            if($event->getItem() instanceof MilkBucket) {
-                foreach($player->getEffects()->all() as $effect) {
-                    if($effect->getType()->getName() != VanillaEffects::NIGHT_VISION()->getName()) {
-                        $player->getEffects()->remove($effect);
-                    }
+    public function onPlayerItemConsume(PlayerItemConsumeEvent $event) : void {
+        $player = $event->getPlayer();
+        if($player->getGamemode() !== GameMode::SURVIVAL()) return;
+
+        if($event->getItem() instanceof MilkBucket) {
+            foreach($player->getEffects()->all() as $effect) {
+                if($effect->getType()->getName() != VanillaEffects::NIGHT_VISION()->getName()) {
+                    $player->getEffects()->remove($effect->getType());
                 }
             }
         }

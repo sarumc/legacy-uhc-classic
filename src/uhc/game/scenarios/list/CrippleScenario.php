@@ -5,16 +5,15 @@ namespace uhc\game\scenarios\list;
 use pocketmine\entity\effect\EffectInstance;
 use pocketmine\entity\effect\VanillaEffects;
 use pocketmine\event\entity\EntityDamageEvent;
-use pocketmine\event\Event;
 use pocketmine\player\GameMode;
-
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\UPlayer;
 
 class CrippleScenario extends Scenario {
 
-    public function getId() : int {
-        return self::CRIPPLE_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::CRIPPLE;
     }
 
     public function getName() : string {
@@ -25,9 +24,10 @@ class CrippleScenario extends Scenario {
         return "Cripple";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof EntityDamageEvent) return;
-        if(!($player = $event->getEntity()) instanceof UPlayer) return;
+    public function onEntityDamage(EntityDamageEvent $event) : void {
+        $player = $event->getEntity();
+
+        if(!$player instanceof UPlayer) return;
         if($player->getGamemode() !== GameMode::SURVIVAL()) return;
 
         if($event->getCause() == EntityDamageEvent::CAUSE_FALL) {

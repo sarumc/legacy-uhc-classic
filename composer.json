@@ -1,0 +1,22 @@
+{
+    "name": "nathanpasdutout/uhc-classic",
+    "autoload": {
+        "psr-4": {
+            "uhc\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "nathanpasdutout",
+            "email": "nathanbaudrier@gmail.com"
+        }
+    ],
+    "require": {
+        "muqsit/invmenu": "^4.7"
+    },
+    "config": {
+        "platform": {
+            "ext-chunkutils2": "0.3.1"
+        }
+    }
+}

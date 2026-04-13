@@ -2,18 +2,19 @@
 
 namespace uhc\game\scenarios\list;
 
-use pocketmine\event\entity\EntityShootBowEvent;
-use pocketmine\event\Event;
+use pocketmine\entity\projectile\Arrow;
+use pocketmine\event\entity\EntityDamageByChildEntityEvent;
+use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\player\GameMode;
 use pocketmine\utils\TextFormat;
-
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\UPlayer;
 
 class BowSeeScenario extends Scenario {
 
-    public function getId() : int {
-        return self::BOW_SEED_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::BOW_SEE;
     }
 
     public function getName() : string {
@@ -24,17 +25,18 @@ class BowSeeScenario extends Scenario {
         return "Bow See";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof EntityShootBowEvent) return;
+    public function onEntityDamageByChildEntity(EntityDamageByChildEntityEvent $event) : void {
+        if($event->getCause() !== EntityDamageEvent::CAUSE_PROJECTILE) return;
 
-        $target = $event->getProjectile()->getTargetEntity();
-        $shooter = $event->getEntity();
-        var_dump($target);
-        var_dump($shooter);
+        $target = $event->getEntity();
+        $shooter = $event->getDamager();
+        $projectile = $event->getChild();
 
+        if(!$projectile instanceof Arrow) return;
         if(!$shooter instanceof UPlayer || !$target instanceof UPlayer) return;
+        if($shooter->getUniqueId() === $target->getUniqueId()) return;
         if($shooter->getGamemode() !== GameMode::SURVIVAL() || $target->getGamemode() !== GameMode::SURVIVAL()) return;
 
-        $shooter->sendMessage(TextFormat::GREEN . $target->getName() . " a " . $target->getHealth() . "pv.");
+        $shooter->sendMessage(TextFormat::GREEN . $target->getName() . " a " . $target->getHealth() - $event->getFinalDamage() . "pv.");
     }
 }

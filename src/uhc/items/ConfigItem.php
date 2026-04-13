@@ -8,13 +8,14 @@ use pocketmine\item\ItemTypeIds;
 use pocketmine\item\ItemUseResult;
 use pocketmine\math\Vector3;
 use pocketmine\player\Player;
+use pocketmine\Server;
 use pocketmine\utils\TextFormat;
 use uhc\game\Game;
+use uhc\game\scenarios\ScenarioId;
 use uhc\game\settings\BorderSettings;
 use uhc\game\settings\TeamSettings;
 use uhc\libs\form\CustomForm;
 use uhc\libs\form\SimpleForm;
-use uhc\Main;
 use uhc\UPlayer;
 
 class ConfigItem extends Item {
@@ -24,7 +25,7 @@ class ConfigItem extends Item {
     public function __construct() {
         parent::__construct(new ItemIdentifier(ItemTypeIds::NETHER_STAR), "Config");
 
-        $this->game = Main::getInstance()->getGame();
+        $this->game = Game::getInstance();
 
         $this->setCustomName("Config");
         $this->setLore(["UI to config the game."]);
@@ -65,7 +66,6 @@ class ConfigItem extends Item {
         $form->addButton("Scénarios");
         $form->addButton("Résumé");
         $form->addButton( TextFormat::GREEN . "Start");
-        $form->addButton(TextFormat::RED . "Quit");
 
         $player->sendForm($form);
     }
@@ -150,7 +150,7 @@ class ConfigItem extends Item {
             }
 
 
-            if($data[1] * $data[2] < Main::getInstance()->getServer()->getMaxPlayers()) {
+            if($data[1] * $data[2] < Server::getInstance()->getMaxPlayers()) {
                 $player->sendMessage(TextFormat::RED . "Il n'y a pas assez de capacité pour tous les joueurs si la partie est totalement occupée.");
                 return;
             }
@@ -162,7 +162,7 @@ class ConfigItem extends Item {
         $form->setTitle(TextFormat::YELLOW . "Paramètres des équipes");
 
         $settings = $this->game->getTeams()->getSettings();
-        $form->addToggle("Disable teams", !$settings->areEnabled());
+        $form->addToggle("Désactiver les équipes", !$settings->areEnabled());
         $form->addSlider("Nombre d'équipes : ", $settings::MIN_TEAMS, $settings::MAX_TEAMS, -1, $settings->getNumberOfEnabledTeams());
         $form->addSlider("Nombre de joueurs par équipe : ", $settings::MIN_PLAYERS, $settings::MAX_PLAYERS, -1, $settings->getMaxPlayersPerTeam());
         $form->addToggle("Aléatoire ? ", $this->game->getTeams()->getSettings()->areRandomTeams());
@@ -172,11 +172,14 @@ class ConfigItem extends Item {
 
     private function sendScenariosForm(UPlayer $player) : void {
         $form = new SimpleForm(function (UPlayer $player, $data) {
-            if($data === null) return;
+            if($data === null) {
+                $this->sendMenuConfigForm($player);
+                return;
+            }
 
             $scenario = $this->game->getScenarios()->getById($data);
 
-            if($scenario->getId() == $scenario::ASSAULT_AND_BATTERY_ID) {
+            if($scenario->getId() == ScenarioId::ASSAULT_AND_BATTERY) {
                 $player->sendMessage("Ce scénario ne peut être activé que si des équipes de 2 uniquement sont activées.");
                 return;
             }

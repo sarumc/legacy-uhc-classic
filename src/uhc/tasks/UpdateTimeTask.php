@@ -4,26 +4,21 @@ namespace uhc\tasks;
 
 use pocketmine\scheduler\Task;
 use uhc\game\Game;
+use uhc\game\scenarios\ScenarioId;
 use uhc\listeners\custom\NewDamageCycleEvent;
 use uhc\listeners\custom\PvpEnabledEvent;
 
 class UpdateTimeTask extends Task {
 
-    private Game $game;
-
-    public function __construct(Game $game) {
-        $this->game = $game;
-    }
-
     public function onRun() : void {
-        $game = $this->game;
+        $game = Game::getInstance();
 
         if($game->hasStarted()) {
             if($game->getPvpTime()->equals($game->getDuration())) {
-                $ev = new PvpEnabledEvent($game->getPvpTime());
+                (new PvpEnabledEvent($game->getPvpTime()))->call();
             }
 
-            if($game->getScenarios()->getById($game->getScenarios()::DAMAGE_CYCLE_ID)->isEnabled()) {
+            if($game->getScenarios()->getById(ScenarioId::DAMAGE_CYCLE)->isEnabled()) {
                 if($game->getDuration()->getMinutes() % 5 == 0) {
                     (new NewDamageCycleEvent($game->getDamageCycle()))->call();
                 }

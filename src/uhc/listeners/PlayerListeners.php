@@ -13,24 +13,19 @@ use pocketmine\event\player\PlayerJoinEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\Server;
 use pocketmine\utils\TextFormat;
-use uhc\game\scenarios\ScenarioIds;
+use uhc\game\Game;
+use uhc\game\scenarios\ScenarioId;
 use uhc\libs\scoreboard\Scoreboard;
 use uhc\listeners\custom\PvpEnabledEvent;
 use uhc\listeners\custom\UPlayerDeathEvent;
-use uhc\Main;
+use uhc\listeners\custom\UPlayerTeamChangedEvent;
 use uhc\UPlayer;
 
 class PlayerListeners implements Listener {
 
-    private Main $main;
-
-    public function __construct(Main $main) {
-        $this->main = $main;
-    }
-
     public function onJoin(PlayerJoinEvent $event) : void {
         $player = $event->getPlayer();
-        $game = $this->main->getGame();
+        $game = Game::getInstance();
 
         if($player instanceof UPlayer) {
 
@@ -44,17 +39,17 @@ class PlayerListeners implements Listener {
                 $scoreboard->addLine(2, "Host : "/* . $this->game->getHost()*/);
                 $scoreboard->addLine(3, "-----------");
 
-                $player->teleport(Main::getInstance()->getServer()->getWorldManager()->getDefaultWorld()->getSafeSpawn());
+                $player->teleport(Server::getInstance()->getWorldManager()->getDefaultWorld()->getSafeSpawn());
             } else {
                 if($game->isInGame($player)) {
                     $player->reconnectToGame();
 
-                    if($game->getScenarios()->getById($game->getScenarios()::ANONYMOUS_ID)->isEnabled()) {
+                    if($game->getScenarios()->getById(ScenarioId::ANONYMOUS)->isEnabled()) {
                         $player->setDisplayName(TextFormat::OBFUSCATED . "MONKEY");
                         //$player->setSkin(); TODO
                     }
                 } else {
-                    //Spec
+                    //TODO Spectators
                 }
 
                 $scoreboard = new Scoreboard("UHC Classic", "game_scoreboard");
@@ -75,7 +70,7 @@ class PlayerListeners implements Listener {
 
     public function onQuit(PlayerQuitEvent $event) : void {
         $player = $event->getPlayer();
-        $game = $this->main->getGame();
+        $game = Game::getInstance();
 
         if($player instanceof UPlayer) {
             if($game->hasStarted()) {
@@ -90,7 +85,7 @@ class PlayerListeners implements Listener {
         $player = $event->getTransaction()->getSource();
 
         if($player instanceof UPlayer) {
-            if(!$this->main->getGame()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
+            if(!Game::getInstance()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
                 $event->cancel();
             }
         }
@@ -100,7 +95,7 @@ class PlayerListeners implements Listener {
         $player = $event->getPlayer();
 
         if($player instanceof UPlayer) {
-            if(!$this->main->getGame()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
+            if(!Game::getInstance()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
                 $event->cancel();
             }
         }
@@ -110,7 +105,7 @@ class PlayerListeners implements Listener {
         $player = $event->getEntity();
 
         if($player instanceof UPlayer) {
-            if(!$this->main->getGame()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
+            if(!Game::getInstance()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
                 $event->cancel();
             }
         }
@@ -135,17 +130,17 @@ class PlayerListeners implements Listener {
         $player = $event->getPlayer();
 
         if($player instanceof UPlayer) {
-            if(!$this->main->getGame()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
+            if(!Game::getInstance()->hasStarted() /* && !$player->isHost()*/ && !$player->isOp()) {
                 $event->cancel();
             }
         }
     }
 
     public function onPvp(PvpEnabledEvent $event) : void {
-        $this->main->getServer()->broadcastMessage("The pvp is now enabled !");
+        Server::getInstance()->broadcastMessage("The pvp is now enabled !");
 
-        $game = $this->main->getGame();
-        if($game->getScenarios()->getById(ScenarioIds::FINAL_HEAL_ID)->isEnabled()) {
+        $game = Game::getInstance();
+        if($game->getScenarios()->getById(ScenarioId::FINAL_HEAL)->isEnabled()) {
             Server::getInstance()->broadcastMessage("+ Final Heal");
             foreach($game->getPlayers() as $player) {
                 $player->setHealth($player->getMaxHealth());
@@ -155,5 +150,19 @@ class PlayerListeners implements Listener {
 
     public function onCreation(PlayerCreationEvent $event) : void {
         $event->setPlayerClass(UPlayer::class);
+    }
+
+    public function onTeamChanged(UPlayerTeamChangedEvent $event) : void {
+        $player = $event->getPlayer();
+        $oldTeam = $player->getTeam();
+        $newTeam = $event->getNewTeam();
+
+        if($newTeam->isFull()) {
+            $player->sendMessage("L'équipe est pleine.");
+            return;
+        }
+
+        $oldTeam?->removeMember($player);
+        $newTeam->addMember($player);
     }
 }

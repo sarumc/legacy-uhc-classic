@@ -2,15 +2,13 @@
 
 namespace uhc;
 
-use pocketmine\network\mcpe\protocol\SetDisplayObjectivePacket;
-use pocketmine\network\mcpe\protocol\SetScorePacket;
-use pocketmine\network\mcpe\protocol\types\ScorePacketEntry;
 use pocketmine\player\Player;
 use uhc\game\scenarios\utils\Power;
-use uhc\game\team\Team;
+use uhc\game\teams\Team;
 use uhc\items\ConfigItem;
 use uhc\libs\scoreboard\Scoreboard;
 use uhc\listeners\custom\UPlayerDeathEvent;
+use uhc\listeners\custom\UPlayerTeamChangedEvent;
 use uhc\tasks\DisconnectTask;
 
 class UPlayer extends Player {
@@ -55,46 +53,18 @@ class UPlayer extends Player {
         $this->scoreboard = null;
     }
 
-    public function sendScoreboard() : void
-    {
+    public function sendScoreboard() : void {
         if (!is_null($this->scoreboard)) {
-            $scoreboard = new SetDisplayObjectivePacket();
-
-            $scoreboard->displayName = $this->scoreboard->getDisplayName();
-            $scoreboard->objectiveName = $this->scoreboard->getObjectiveName();
-            $scoreboard->displaySlot = $this->scoreboard->getDisplaySlot();
-            $scoreboard->sortOrder = $this->scoreboard->getSortOrder();
-            $scoreboard->criteriaName = $this->scoreboard->getCriteriaName();
-
-            $this->getNetworkSession()->sendDataPacket($scoreboard);
-
-            $scorePacket = new SetScorePacket();
-            $scorePacket->type = SetScorePacket::TYPE_CHANGE;
-
-            foreach ($this->scoreboard->getLines() as $index => $line) {
-                $entry = new ScorePacketEntry();
-                $entry->objectiveName = $this->scoreboard->getObjectiveName();
-                $entry->customName = $line;
-                $entry->score = $index;
-                $entry->scoreboardId = $index;
-                $entry->type = ScorePacketEntry::TYPE_FAKE_PLAYER;
-
-                $scorePacket->entries[] = $entry;
-            }
-
-            $this->getNetworkSession()->sendDataPacket($scorePacket);
+            $this->scoreboard->sendToPlayer($this);
         }
     }
 
-    public function getTeam() : Team {
+    public function getTeam() : ?Team {
         return $this->team;
     }
 
     public function setTeam(Team $team) : void {
-        $this->team?->removeMember($this);
-
-        $this->team = $team;
-        $team->addMember($this);
+        new UPlayerTeamChangedEvent($this, $team)->call();
     }
 
     public function resetTeam() : void {
@@ -102,7 +72,7 @@ class UPlayer extends Player {
     }
 
     public function kill() : void {
-        (new UPlayerDeathEvent($this))->call();
+        new UPlayerDeathEvent($this)->call();
     }
 
     public function disconnectFromGame() : void {
@@ -112,6 +82,7 @@ class UPlayer extends Player {
 
     public function reconnectToGame() : void {
         $this->disconnectTask?->getHandler()->cancel();
+        $this->disconnectTask = null;
     }
 
     public function getPower() : ?Power {

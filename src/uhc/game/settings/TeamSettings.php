@@ -2,7 +2,7 @@
 
 namespace uhc\game\settings;
 
-use uhc\Main;
+use pocketmine\Server;
 
 class TeamSettings {
 
@@ -28,7 +28,7 @@ class TeamSettings {
      * @return self
      */
     public static function Default() : self {
-        $maxPlayers = Main::getInstance()->getServer()->getMaxPlayers();
+        $maxPlayers = Server::getInstance()->getMaxPlayers();
         $numberOfTeams = self::MIN_TEAMS;
         $maxPlayersPerTeam = self::MIN_PLAYERS;
 

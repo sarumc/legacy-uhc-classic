@@ -2,16 +2,23 @@
 
 namespace uhc\game\scenarios;
 
-use pocketmine\event\Event;
+use pocketmine\event\HandlerListManager;
+use pocketmine\event\Listener;
+use pocketmine\Server;
+use uhc\Main;
 
-abstract class Scenario implements ScenarioIds {
+abstract class Scenario implements Listener {
     private bool $enabled = false;
 
-    abstract public function getId() : int;
+    abstract public function getId() : ScenarioId;
 
     abstract public function getName() : string;
 
     abstract public function getDescription() : string;
+
+    protected function register() : void {
+        Server::getInstance()->getPluginManager()->registerEvents($this, Main::getInstance());
+    }
 
     public function isEnabled() : bool {
         return $this->enabled;
@@ -19,11 +26,11 @@ abstract class Scenario implements ScenarioIds {
 
     public function enable() : void {
         $this->enabled = true;
+        $this->register();
     }
 
     public function disable() : void {
         $this->enabled = false;
+        HandlerListManager::global()->unregisterAll($this);
     }
-
-    abstract public function onEvent(Event $event) : void;
 }

@@ -4,15 +4,15 @@ namespace uhc\game\scenarios\list;
 
 use pocketmine\block\BlockTypeIds;
 use pocketmine\event\block\BlockBreakEvent;
-use pocketmine\event\Event;
 use pocketmine\item\VanillaItems;
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\utils\Utils;
 
 class VeinMinerScenario extends Scenario {
 
-    public function getId() : int {
-        return self::VEIN_MINER_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::VEIN_MINER;
     }
 
     public function getName() : string {
@@ -23,9 +23,7 @@ class VeinMinerScenario extends Scenario {
         return "Vein Miner";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof BlockBreakEvent) return;
-
+    public function onBlockBreak(BlockBreakEvent $event) : void {
         $block = $event->getBlock();
         $validOres = [
             BlockTypeIds::COAL_ORE,
@@ -37,7 +35,7 @@ class VeinMinerScenario extends Scenario {
         ];
 
         if(in_array($block->getTypeId(), $validOres) && !$event->getItem()->equals(VanillaItems::AIR())) {
-            Utils::mineConnectedBlocks($event->getPlayer(), $block, $block->getTypeId());
+            Utils::mineConnectedBlocks($block, $block->getTypeId(), $event->getPlayer());
         }
     }
 }

@@ -4,17 +4,16 @@ namespace uhc\game\scenarios\list;
 
 use pocketmine\block\VanillaBlocks;
 use pocketmine\event\block\BlockPlaceEvent;
-use pocketmine\event\Event;
 use pocketmine\player\GameMode;
 use pocketmine\scheduler\ClosureTask;
-
 use uhc\game\scenarios\Scenario;
+use uhc\game\scenarios\ScenarioId;
 use uhc\Main;
 
 class AutoBreakScenario extends Scenario {
 
-    public function getId() : int {
-        return self::AUTO_BREAK_ID;
+    public function getId() : ScenarioId {
+        return ScenarioId::AUTO_BREAK;
     }
 
     public function getName() : string {
@@ -25,8 +24,7 @@ class AutoBreakScenario extends Scenario {
         return "Auto Break";
     }
 
-    public function onEvent(Event $event) : void {
-        if(!$event instanceof BlockPlaceEvent) return;
+    public function onBlockPlace(BlockPlaceEvent $event) : void {
         if($event->getPlayer()->getGamemode() !== GameMode::SURVIVAL()) return;
 
         foreach($event->getTransaction()->getBlocks() as [$x, $y, $z, $block]) {
