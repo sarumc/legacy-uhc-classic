@@ -11,17 +11,12 @@ class TeamSettings {
     public const int MIN_PLAYERS = 2;
     public const int MAX_PLAYERS = 5;
 
-    private bool $enabled;
-    private int $numberOfEnabledTeams;
-    private int $maxPlayersPerTeam;
-    private bool $random;
-
-    public function __construct(bool $enabled, int $numberOfEnabledTeams, int $maxPlayersPerTeam, bool $random) {
-        $this->enabled = $enabled;
-        $this->numberOfEnabledTeams = $numberOfEnabledTeams;
-        $this->maxPlayersPerTeam = $maxPlayersPerTeam;
-        $this->random = $random;
-    }
+    public function __construct(
+        public int $enabled,
+        public int $numberOfEnabledTeams,
+        public int $maxPlayersPerTeam,
+        public bool $random
+    ) {}
 
     /**
      * Create a default TeamSettings instance
@@ -53,21 +48,5 @@ class TeamSettings {
             $maxPlayersPerTeam,
             false
         );
-    }
-
-    public function areEnabled() : bool {
-        return $this->enabled;
-    }
-
-    public function getNumberOfEnabledTeams() : int {
-        return $this->numberOfEnabledTeams;
-    }
-
-    public function getMaxPlayersPerTeam() : int {
-        return $this->maxPlayersPerTeam;
-    }
-
-    public function areRandomTeams() : bool {
-        return $this->random;
     }
 }
