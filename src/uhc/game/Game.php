@@ -74,9 +74,10 @@ class Game {
     public function start() : void {
         $this->started = true;
 
-        (new GameStartedEvent($this))->call();
+        new GameStartedEvent($this)->call();
 
-        Main::getInstance()->getScheduler()->scheduleRepeatingTask(new UpdateTimeTask($this), 20);
+        Main::getInstance()->getScheduler()->scheduleRepeatingTask(new UpdateTimeTask(), 20);
+        $this->getBorder()->start();
         //TODO
         if($this->teams->getSettings()->areRandomTeams()) {
             //Do random team
@@ -92,8 +93,8 @@ class Game {
         */
 
         foreach ($this->players as $player) {
-            $randomX = rand(-$this->border->getCurrentSize(), $this->border->getCurrentSize());
-            $randomZ = rand(-$this->border->getCurrentSize(), $this->border->getCurrentSize());
+            $randomX = rand(-$this->border->size, $this->border->size);
+            $randomZ = rand(-$this->border->size, $this->border->size);
             $world = Server::getInstance()->getWorldManager()->getDefaultWorld();
 
             $world->orderChunkPopulation($randomX >> Chunk::COORD_BIT_SIZE, $randomZ >> Chunk::COORD_BIT_SIZE, null)->onCompletion(
